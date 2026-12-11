@@ -44,6 +44,22 @@ describe('trackAnalyzer', () => {
     expect(maxHigh).toBeGreaterThan(10);
   });
 
+  it('accurately distinguishes 128 BPM without rounding quantization error', () => {
+    const sr = 22050;
+    const len = sr * 10;
+    const mono = new Float32Array(len);
+    const beatInterval = Math.floor((60 / 128) * sr);
+    for (let i = 0; i < len; i++) {
+      const t = (i % beatInterval) / sr;
+      if (t < 0.06) {
+        mono[i] = 0.8 * Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t * 35);
+      }
+    }
+    const result = analyzeAudioPcm([mono], sr);
+    expect(result.bpm).toBeGreaterThanOrEqual(127);
+    expect(result.bpm).toBeLessThanOrEqual(129);
+  });
+
   it('handles silent or empty buffers safely without NaN', () => {
     const empty = analyzeAudioPcm([new Float32Array(0)], 44100);
     expect(empty.bpm).toBe(120);

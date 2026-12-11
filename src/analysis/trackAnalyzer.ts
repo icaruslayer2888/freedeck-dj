@@ -142,17 +142,35 @@ function estimateBpmAndOffset(
 
   for (let bpm = 72; bpm <= 176; bpm += 0.5) {
     const lag = (60 / bpm) * envRate;
-    const lagInt = Math.round(lag);
-    if (lagInt < 4 || lagInt >= maxFrames) continue;
+    const lagFloor = Math.floor(lag);
+    const lagFrac = lag - lagFloor;
+    if (lagFloor < 4 || lagFloor + 1 >= maxFrames) continue;
 
     let corr = 0;
-    const limit = maxFrames - lagInt;
+    const limit = maxFrames - lagFloor - 1;
     for (let i = 0; i < limit; i++) {
-      corr += onsetEnv[i] * onsetEnv[i + lagInt];
+      const val = onsetEnv[i + lagFloor] * (1 - lagFrac) + onsetEnv[i + lagFloor + 1] * lagFrac;
+      corr += onsetEnv[i] * val;
     }
+    // Also reinforce 2-beat lag to sharpen tempo discrimination
+    const lag2 = lag * 2;
+    const lag2Floor = Math.floor(lag2);
+    const lag2Frac = lag2 - lag2Floor;
+    if (lag2Floor + 1 < maxFrames) {
+      const limit2 = maxFrames - lag2Floor - 1;
+      let corr2 = 0;
+      for (let i = 0; i < limit2; i++) {
+        const val2 = onsetEnv[i + lag2Floor] * (1 - lag2Frac) + onsetEnv[i + lag2Floor + 1] * lag2Frac;
+        corr2 += onsetEnv[i] * val2;
+      }
+      corr = corr / limit + 0.65 * (corr2 / limit2);
+    } else {
+      corr = corr / limit;
+    }
+
     // Gentle Gaussian prior favoring common DJ tempos around 124 BPM to avoid half/double octave flips
     const prior = Math.exp(-0.5 * Math.pow((bpm - 124) / 38, 2));
-    const score = (corr / limit) * (0.85 + 0.15 * prior);
+    const score = corr * (0.92 + 0.08 * prior);
     if (score > bestScore) {
       bestScore = score;
       bestBpm = bpm;
