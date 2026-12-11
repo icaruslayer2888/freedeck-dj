@@ -1,0 +1,47 @@
+:root {
+  color-scheme: dark;
+  --bg-root: #090b10;
+  --bg-panel: #11151f;
+  --bg-card: #171d2b;
+  --bg-inset: #0b0e14;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --deck-a: #06b6d4;
+  --deck-a-glow: rgba(6, 182, 212, 0.28);
+  --deck-b: #f97316;
+  --deck-b-glow: rgba(249, 115, 22, 0.28);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --danger: #ef4444;
+  --success: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
